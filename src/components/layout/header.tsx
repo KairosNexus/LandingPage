@@ -91,7 +91,6 @@ export function Header() {
     { name: "About Kairos", href: "#about" },
     { name: "Services", href: "#services" },
     { name: "Reviews", href: "#reviews" },
-    { name: "Pricing", href: "#pricing" },
     { name: "How it works", href: "#how-it-works" },
   ] : [
     { name: "How it works", href: "/#how-it-works" },
