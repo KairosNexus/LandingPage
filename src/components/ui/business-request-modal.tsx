@@ -640,7 +640,7 @@ export function BusinessRequestModal({
                         <Microphone className="h-5 w-5" />
                       )}
                       {parsingDictation
-                        ? "Gemini is drafting…"
+                        ? "Drafting request…"
                         : listening
                           ? "Stop & parse"
                           : "Dictate with AI"}

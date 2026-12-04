@@ -8,18 +8,30 @@ import { ScrollToTop } from "@/components/ui/scroll-to-top";
 import { CookieConsent } from "@/components/ui/cookie-consent";
 import { BusinessInquiryProvider } from "@/components/providers/business-inquiry-provider";
 
+import { useEffect } from "react";
+import { decoratePartnerContactLink, trackPartnerVisit } from "@/lib/partner-referral";
 import { usePathname } from "next/navigation";
 import { getPartnerForPath } from "@/lib/partners";
 
 function LayoutContent({ children }: { children: React.ReactNode }) {
-  const { setIntent, showModal, setShowModal } = useIntent();
+  const { intent, setIntent, showModal, setShowModal } = useIntent();
   const pathname = usePathname();
+  useEffect(() => {
+    if (!pathname.startsWith("/embed/")) void trackPartnerVisit();
+  }, [pathname]);
 
   const isEmbedded = pathname.startsWith("/embed/");
   const isPartnerPage = Boolean(getPartnerForPath(pathname));
+  const isHiringPage = isPartnerPage || pathname === "/pricing";
+  useEffect(() => {
+    if (isHiringPage && (intent !== "company" || showModal)) setIntent("company");
+  }, [isHiringPage, intent, showModal, setIntent]);
 
   return (
-    <div className={`min-h-screen flex flex-col bg-[var(--background)] dark:bg-black transition-colors duration-300${pathname === "/" ? " product-site-shell" : ""}`}>
+    <div onClickCapture={(event) => {
+      const anchor = event.target instanceof Element ? event.target.closest("a") : null;
+      if (anchor instanceof HTMLAnchorElement) decoratePartnerContactLink(anchor);
+    }} className={`min-h-screen flex flex-col bg-[var(--background)] dark:bg-black transition-colors duration-300${pathname === "/" ? " product-site-shell" : ""}`}>
       {!isEmbedded && <Header />}
 
       <main className="flex-1">
@@ -30,7 +42,7 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
 
       {!isEmbedded && <ScrollToTop />}
 
-      {!isEmbedded && !isPartnerPage && (
+      {!isEmbedded && !isHiringPage && (
         <ClientIntentModal
           isOpen={showModal}
           onClose={() => setShowModal(false)}

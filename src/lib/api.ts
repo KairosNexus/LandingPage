@@ -1,4 +1,4 @@
-import { withPartnerReferral } from "./partner-referral";
+import { getReferralSubmission } from "./partner-referral";
 import axios, {
   AxiosInstance,
 } from "axios";
@@ -310,7 +310,10 @@ export async function submitBusinessRequest(
     formData.append("selectedTalentId", input.selectedTalentId);
   }
   formData.append("subject", input.subject);
-  formData.append("message", withPartnerReferral(input.message));
+  formData.append("message", input.message);
+  const referral = await getReferralSubmission();
+  if (referral.referralToken) formData.append("referralToken", referral.referralToken);
+  if (referral.referralPartner) formData.append("referralPartner", referral.referralPartner);
   input.attachments.forEach((file) => formData.append("attachments", file));
 
   const response = await apiClient.post(
@@ -320,6 +323,14 @@ export async function submitBusinessRequest(
       headers: { "Content-Type": "multipart/form-data" },
     },
   );
+  return response.data;
+}
+
+export async function submitBusinessEnquiry(input: Omit<BusinessRequestInput, "attachments" | "selectedTalentId">) {
+  const response = await apiClient.post("/business-inquiries/enquiries", {
+    ...input,
+    ...await getReferralSubmission(),
+  });
   return response.data;
 }
 
@@ -344,7 +355,7 @@ export async function scheduleCustomerSuccessCall(
 ): Promise<ApiResponse<CallBookingResult>> {
   const response = await apiClient.post(
     "/business-inquiries/call-bookings",
-    { ...input, projectSummary: withPartnerReferral(input.projectSummary) },
+    { ...input, ...await getReferralSubmission() },
   );
   return response.data;
 }

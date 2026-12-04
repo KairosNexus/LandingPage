@@ -1,5 +1,8 @@
 "use client";
 
+import { useIntent } from "@/components/providers/intent-provider";
+
+import { submitBusinessEnquiry } from "@/lib/api";
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, MapPin, Phone, Mail, Send, MessageCircle, Loader2, Users } from "lucide-react";
@@ -31,13 +34,15 @@ type ContactInfo = {
 
 export function ContactClient() {
   const { openScheduleModal } = useBusinessInquiry();
+  const { intent: defaultIntent } = useIntent();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     company: "",
-    intent: "talent",
+    intent: "",
     message: "",
   });
+  const selectedIntent = formData.intent || defaultIntent;
   const [isSending, setIsSending] = useState(false);
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
 
@@ -47,21 +52,25 @@ export function ContactClient() {
     setStatus("idle");
 
     try {
+      if (selectedIntent === "company") {
+        await submitBusinessEnquiry({ fullName: formData.name, workEmail: formData.email, company: formData.company, subject: "Business hiring enquiry", message: formData.message });
+      } else {
       await emailjs.send(
         SERVICE_ID,
         TEMPLATE_ID,
         {
           name: formData.name,
           email: formData.email,
-          title: formData.intent === "talent" ? "Job Seeker Inquiry" : "Business Hiring Inquiry",
+          title: selectedIntent === "talent" ? "Job Seeker Inquiry" : "Business Hiring Inquiry",
           company: formData.company || "N/A",
-          intent: formData.intent === "talent" ? "Job Seeker" : "Business/Hiring",
+          intent: selectedIntent === "talent" ? "Job Seeker" : "Business/Hiring",
           message: formData.message,
         },
         PUBLIC_KEY
       );
+      }
       setStatus("success");
-      setFormData({ name: "", email: "", company: "", intent: "talent", message: "" });
+      setFormData({ name: "", email: "", company: "", intent: "", message: "" });
     } catch (error) {
       console.error("EmailJS error:", error);
       setStatus("error");
@@ -202,6 +211,7 @@ export function ContactClient() {
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       className="w-full px-4 py-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white focus:ring-2 focus:ring-[#DE028E] focus:border-transparent outline-none transition-all"
+                      minLength={2}
                       placeholder="John Doe"
                     />
                   </div>
@@ -238,7 +248,7 @@ export function ContactClient() {
                       I am a...
                     </label>
                     <select
-                      value={formData.intent}
+                      value={selectedIntent}
                       onChange={(e) => setFormData({ ...formData, intent: e.target.value })}
                       className="w-full px-4 py-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white focus:ring-2 focus:ring-[#DE028E] focus:border-transparent outline-none transition-all"
                     >
@@ -254,6 +264,7 @@ export function ContactClient() {
                   </label>
                   <textarea
                     required
+                    minLength={selectedIntent === "company" ? 20 : undefined}
                     rows={6}
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}

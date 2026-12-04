@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { BriefcaseBusiness, Check, Handshake, MessageCircle, Quote, Users, X } from "lucide-react";
+import { BriefcaseBusiness, Handshake, MessageCircle, Quote, Users, X } from "lucide-react";
+import { TalentPricing } from "@/components/pricing/talent-pricing";
 import { useBusinessInquiry } from "@/components/providers/business-inquiry-provider";
 import { reviews } from "@/lib/reviews";
 import { rememberPartnerReferral } from "@/lib/partner-referral";
@@ -54,9 +55,15 @@ export function PartnerLanding({ partner }: { partner: Partner }) {
           <h1 id="partner-title" ref={titleRef} tabIndex={-1}>Your next stage of growth starts with <em>the right people.</em></h1>
         </div>
         <div className={styles.heroVisual}>
-          <div className={styles.photo}>
+          {partner.heroLayout === "logos" ? <div className={styles.partnerLogoCard}>
+            <p className={styles.logoCardLabel}>A partnership for your next chapter</p>
+            <div className={styles.kairosMark}><Image src="/logo.png" alt="" width={52} height={64} /><span>Kairos<span>Nexus Global</span></span></div>
+            <span className={styles.logoCardDivider} aria-hidden="true">×</span>
+            <Image className={styles.partnerLogo} src={partner.heroImage.src} alt={partner.heroImage.alt} width={646} height={451} priority sizes="(max-width: 767px) 70vw, 360px" />
+            <p className={styles.logoCardNote}>Skilled people.<br />Ambitious ideas.<br /><strong>More possibilities.</strong></p>
+          </div> : <div className={styles.photo}>
             <Image src={partner.heroImage.src} alt={partner.heroImage.alt} fill priority sizes="(max-width: 767px) 100vw, 45vw" />
-          </div>
+          </div>}
         </div>
         <div className={styles.heroBody}>
           <p className={styles.lead}>Find talent to move your business forward. Kairos helps startups build their teams, so founders can focus on building their companies.</p>
@@ -65,6 +72,11 @@ export function PartnerLanding({ partner }: { partner: Partner }) {
           <div className={styles.heroFoot}><span aria-hidden="true" /><p>Skilled African talent. Human-led matching.</p></div>
         </div>
       </section>
+
+      {partner.community && <section className={`${styles.community} ${styles.container}`} aria-labelledby="partner-community-title">
+        <p className={styles.eyebrow}>Built for founders</p>
+        <div><h2 id="partner-community-title">An entrepreneurial community.<br /><em>A new hiring advantage.</em></h2><h3>{partner.community.name}</h3><p>{partner.community.description}</p><a className={styles.textLink} href={partner.community.url} target="_blank" rel="noopener noreferrer">Explore Loyola’s entrepreneurship center</a></div>
+      </section>}
 
       <section id="about" className={`${styles.about} ${styles.container}`} aria-labelledby="about-title">
         <p className={styles.eyebrow}>Meet Kairos</p>
@@ -87,18 +99,9 @@ export function PartnerLanding({ partner }: { partner: Partner }) {
         </div>
       </section>
 
-      <section id="pricing" className={`${styles.pricing} ${styles.container}`} aria-labelledby="pricing-title">
-        <div className={styles.pricingCopy}><p className={styles.eyebrow}>Partner pricing</p><h2 id="pricing-title">Your next hire.<br /><em>With a {partner.shortName} advantage.</em></h2><p>As part of the {partner.name} network, you receive <strong>{partner.discountPercent}% off eligible talent payments</strong> through Kairos.</p><p>We’ll confirm the details for your hiring needs before you proceed.</p></div>
-        <div className={styles.priceCard}>
-          <div className={styles.priceCardTop}><span>{partner.shortName} partner benefit</span><Handshake aria-hidden="true" /></div>
-          <p className={styles.priceOriginal}><s>Standard talent pricing</s></p>
-          <p className={styles.priceDiscount}>{partner.discountPercent}% <span>off</span></p>
-          <p className={styles.priceScope}>eligible talent payments</p>
-          <div className={styles.priceDetail}><h3>Pricing tailored to your hiring needs.</h3><p>Tell us about your role and scope. Your quote will show your talent pricing and applicable partner discount.</p></div>
-          <p className={styles.priceCheck}><Check aria-hidden="true" /> Exclusive to the {partner.shortName} network</p>
-          <button className={styles.primary} type="button" onClick={requestTalent}>Discuss your hiring needs</button>
-          <p className={styles.terms}>Partner pricing applies to eligible talent payments. Details confirmed with your quote.</p>
-        </div>
+      <section id="pricing" className={`${styles.partnerRates} ${styles.container}`} aria-labelledby="pricing-title">
+        <div className={styles.partnerRatesHeading}><p className={styles.eyebrow}>Your partner advantage</p><h2 id="pricing-title">Your next hire.<br /><em>With {partner.discountPercent}% off.</em></h2><p>As part of the {partner.name} network, you receive {partner.discountPercent}% off eligible talent payments. Compare standard rates with your partner prices below.</p></div>
+        <TalentPricing partner={partner} onRequest={requestTalent} />
       </section>
 
       <section id="how-it-works" className={`${styles.steps} ${styles.container}`} aria-labelledby="steps-title">

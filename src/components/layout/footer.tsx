@@ -69,6 +69,7 @@ export function Footer() {
       title: "Company",
       links: [
         { name: "About us", href: "/about" },
+        { name: "Pricing", href: "/pricing" },
         { name: "Reviews", href: "/reviews" },
         { name: "Security", href: "/security" },
         { name: "Contact", href: "/contact" },
