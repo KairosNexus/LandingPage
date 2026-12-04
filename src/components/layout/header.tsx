@@ -24,7 +24,7 @@ export function Header() {
   const pathname = usePathname();
   const { intent: savedIntent, setIntent } = useIntent();
   const partner = getPartnerForPath(pathname);
-  const intent = partner ? "company" : savedIntent;
+  const intent = partner || pathname === "/pricing" ? "company" : savedIntent;
   const { openRequestModal } = useBusinessInquiry();
 
   useEffect(() => {
@@ -91,12 +91,13 @@ export function Header() {
     { name: "About Kairos", href: "#about" },
     { name: "Services", href: "#services" },
     { name: "Reviews", href: "#reviews" },
-    { name: "Pricing", href: "#pricing" },
+    { name: "Pricing", href: "/pricing" },
     { name: "How it works", href: "#how-it-works" },
   ] : [
     { name: "How it works", href: "/#how-it-works" },
     { name: "Product", href: "/#product" },
     { name: "About", href: "/about" },
+    { name: "Pricing", href: "/pricing" },
     { name: "Reviews", href: "/reviews" },
     { name: "Resources", href: "/blog" },
   ];

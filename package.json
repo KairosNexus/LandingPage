@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:referrals": "node --test scripts/partner-referral.test.cjs"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
